@@ -1,4 +1,3 @@
-
 # WinterGuard
 
 ### IoT-Based Winter Air Quality and Sports Ground Monitoring System
@@ -31,6 +30,7 @@ WinterGuard aims to provide a centralized monitoring platform that can help user
 
 ## System Architecture
 
+```text
 DHT22 Sensor
      |
      v
@@ -52,18 +52,18 @@ Web Dashboard
      |
      v
 AWS Amplify Hosting
-
+```
 
 ## Hardware Components
 
-| Component      | Purpose                                     |
+| Component | Purpose |
 |---|---|
-| ESP32 DevKit   | Main microcontroller and Wi-Fi connectivity |
-| DHT22          | Temperature and humidity measurement        |
-| 0.96-inch OLED | Local display of sensor information         |
-| LED            | System status indication                    |
-| Buzzer         | Alert indication                            |
-| Push button    | System control                              |
+| ESP32 DevKit | Main microcontroller and Wi-Fi connectivity |
+| DHT22 | Temperature and humidity measurement |
+| 0.96-inch OLED | Local display of sensor information |
+| LED | System status indication |
+| Buzzer | Alert indication |
+| Push button | System control |
 
 ## AWS Services Used
 
@@ -94,14 +94,14 @@ The dashboard displays:
 ## Regional AQI Reference Data
 
 The current dashboard contains the following fixed reference values:
------------------------------------
-| Location         | AQI Reference|
------------------------------------
-| M.G. Road, Kochi | 48.13        |
-| Vyttila, Kochi   | 61.35        |
-| Kalamassery      | 62.58        |
-| Eloor            | 47.08        |
------------------------------------
+
+| Location | AQI Reference |
+|---|---:|
+| M.G. Road, Kochi | 48.13 |
+| Vyttila, Kochi | 61.35 |
+| Kalamassery | 62.58 |
+| Eloor | 47.08 |
+
 These are displayed as annual-average reference values, not live measurements or current AQI readings.
 
 ## Future Enhancements
@@ -182,5 +182,6 @@ Particulate matter monitoring and live regional air-quality integration are plan
 
 **Muhammed Afeef**
 
+---
 
 *WinterGuard is an educational prototype developed to explore IoT-based environmental monitoring and AWS cloud integration. It is not a certified air-quality monitoring or health assessment system.*
