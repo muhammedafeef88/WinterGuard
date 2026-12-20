@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WinterGuard | Ground & Air Monitor</title>
+<style>
+:root{--bg:#07111f;--surface:#101e31;--surface2:#14263c;--line:#263c56;--text:#eff6ff;--muted:#9bb0c8;--cyan:#55d6d0;--green:#55d69a;--amber:#f3bd61;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#173451 0,transparent 38%),linear-gradient(145deg,#07111f,#0b1728 65%,#101c2d);color:var(--text);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:1160px;margin:auto;padding:30px 22px 46px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:25px}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#1c8191,#2d5c9b);display:grid;place-items:center;font-size:25px;box-shadow:0 8px 25px #0005}
+h1{font-size:29px;letter-spacing:.2px;margin:0}.subtitle{color:var(--muted);font-size:13px;margin-top:2px}.topright{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid var(--line);border-radius:30px;background:#101f32;color:var(--muted);font-size:12px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+button{border:1px solid #35516e;background:#19334e;color:var(--text);padding:10px 15px;border-radius:10px;font-weight:600;cursor:pointer}button:hover{background:#234565}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;padding:20px 22px;background:linear-gradient(110deg,#15334a,#14263d 65%,#172b43);border:1px solid #2b4965;border-radius:18px;margin-bottom:17px}
+.hero h2{font-size:19px;margin:0 0 4px}.hero p{margin:0;color:#b3c5d9;font-size:13px}.heroState{font-size:13px;font-weight:700;padding:8px 12px;border-radius:9px;background:#20344b;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:linear-gradient(155deg,#14263b,#101d30);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0;box-shadow:0 8px 25px #0002}
+.cardhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.label{font-size:13px;color:#b2c4d9;font-weight:600}.ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#203951;color:var(--cyan);font-size:17px}
+.value{font-size:31px;font-weight:750;letter-spacing:-.5px;margin:13px 0 2px}.unit{font-size:14px;color:#b3c5d9;font-weight:500}.detail{font-size:12px;color:var(--muted)}
+.section{margin-top:25px}.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-bottom:12px}.section h2{font-size:17px;margin:0}.sectionhead p{margin:0;color:var(--muted);font-size:12px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.statusrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.statuslabel{font-weight:700}.good{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}.muted{color:var(--muted)}
+.statusmeta{display:flex;gap:24px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:12px}.statusmeta strong{color:var(--text);font-weight:600}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:14px 15px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px}td{font-size:13px}tbody tr:last-child td{border-bottom:0}.aqi{font-weight:700;color:#e8f2ff}.tag{font-size:11px;color:#b6c9df;background:#1b3047;border:1px solid #2b425c;padding:5px 8px;border-radius:20px}
+.footer{margin-top:19px;color:#8fa4bd;font-size:11px;line-height:1.6}.footgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.footbox{background:#0e1b2c;border:1px solid #22364e;border-radius:12px;padding:13px;color:#a9bbd0;font-size:12px}
+@media(max-width:780px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.footgrid{grid-template-columns:1fr}}
+@media(max-width:440px){.wrap{padding:20px 13px 35px}.grid{grid-template-columns:1fr 1fr;gap:9px}.card{padding:13px}.value{font-size:25px}h1{font-size:24px}.hero{padding:16px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+ <div class="brand"><div class="logo">❄</div><div><h1>WinterGuard</h1><div class="subtitle">Winter air-quality reference & Kaloor ground monitoring</div></div></div>
+ <div class="topright"><span class="chip" id="cloudChip"><span class="dot"></span> Checking cloud…</span><button onclick="loadReadings()">↻ Refresh</button></div>
+</header>
+
+<section class="hero">
+ <div><h2>Kaloor ground · Sensor monitoring</h2><p>Live status is based on the age of the latest ESP32 upload.</p></div>
+ <div class="heroState" id="deviceBadge">WAITING FOR SENSOR</div>
+</section>
+
+<section class="grid">
+ <article class="card"><div class="cardhead"><span class="label">Temperature</span><span class="ico">🌡</span></div><div class="value" id="temp">— <span class="unit">°C</span></div><div class="detail">Kaloor · ESP32 + DHT22</div></article>
+ <article class="card"><div class="cardhead"><span class="label">Humidity</span><span class="ico">💧</span></div><div class="value" id="hum">— <span class="unit">%</span></div><div class="detail">Kaloor · ESP32 + DHT22</div></article>
+ <article class="card"><div class="cardhead"><span class="label">PM2.5</span><span class="ico">◌</span></div><div class="value">—</div><div class="detail">Awaiting particulate sensor</div></article>
+ <article class="card"><div class="cardhead"><span class="label">PM10</span><span class="ico">◌</span></div><div class="value">—</div><div class="detail">Awaiting particulate sensor</div></article>
+</section>
+
+<section class="section">
+ <div class="sectionhead"><h2>Device connection</h2><p>Cloud checked every 15 seconds · sensor freshness window 60 minutes</p></div>
+ <div class="panel">
+  <div class="statusrow"><div><div class="statuslabel muted" id="sensorStatus">Waiting for first ESP32 reading</div><div class="detail" id="sensorMessage">No sensor status available yet.</div></div><span class="tag" id="ageTag">No data</span></div>
+  <div class="statusmeta"><span>Last reading: <strong id="lastTime">—</strong></span><span>Data source: <strong>Own ESP32 sensor</strong></span></div>
+ </div>
+</section>
+
+<section class="section">
+ <div class="sectionhead"><h2>Regional AQI reference</h2><p>Fixed reference values · not live</p></div>
+ <div class="panel tablewrap"><table><thead><tr><th>Monitoring area</th><th>AQI reference</th><th>Reference type</th></tr></thead><tbody>
+ <tr><td>M.G. Road, Kochi</td><td class="aqi">48.13</td><td><span class="tag">2026 annual average</span></td></tr>
+ <tr><td>Vyttila, Kochi</td><td class="aqi">61.35</td><td><span class="tag">2026 annual average</span></td></tr>
+ <tr><td>Kalamassery</td><td class="aqi">62.58</td><td><span class="tag">2026 annual average</span></td></tr>
+ <tr><td>Eloor</td><td class="aqi">47.08</td><td><span class="tag">2026 annual average</span></td></tr>
+ </tbody></table></div>
+</section>
+
+<div class="footgrid">
+ <div class="footbox">☁ <strong>Cloud connection</strong><br>The cloud indicator reports whether the dashboard can reach the cloud API. It is separate from the ESP32 device status.</div>
+ <div class="footbox">ⓘ <strong>Prototype limitation</strong><br>PM2.5 and PM10 are unavailable until a particulate sensor is installed. Regional values are annual-average references, not current AQI.</div>
+</div>
+<div class="footer">WinterGuard prototype · Sensor readings are for demonstration and must not be used as a health or safety assessment.</div>
+</main>
+
+<script>
+// CLOUD API CONFIGURATION
+// Add your own backend endpoint here when deploying your own project.
+// Example format: https://your-api-domain.example/your-resource
+// Do not commit private endpoints, credentials, or access tokens to a public repository.
+const API_URL = "";
+const LIVE_LIMIT_MS=60*60*1000;
+let latestReading=null;
+function setCloud(ok,msg){const el=document.getElementById("cloudChip");el.innerHTML='<span class="dot"></span> '+msg;el.style.color=ok?"#55d69a":"#ff7777";}
+function renderDevice(){
+ const badge=document.getElementById("deviceBadge"),status=document.getElementById("sensorStatus"),message=document.getElementById("sensorMessage"),ageTag=document.getElementById("ageTag");
+ if(!latestReading){badge.textContent="WAITING FOR SENSOR";status.textContent="No ESP32 reading received";status.className="statuslabel warn";message.textContent="Waiting for the first sensor upload.";ageTag.textContent="No data";return;}
+ const t=Date.parse(latestReading.timestamp),age=Date.now()-t;
+ if(!Number.isFinite(t)){badge.textContent="STATUS UNKNOWN";status.textContent="Timestamp unavailable";status.className="statuslabel warn";message.textContent="Cannot determine whether the sensor is online.";ageTag.textContent="Unknown";return;}
+ const seconds=Math.max(0,Math.floor(age/1000));
+ document.getElementById("lastTime").textContent=new Date(t).toLocaleString();
+ if(age<=LIVE_LIMIT_MS){
+  badge.textContent="● RECENT SENSOR DATA";badge.style.color="#55d69a";badge.style.background="#153b36";
+  status.textContent="Recent ESP32 reading available";status.className="statuslabel good";
+  message.textContent="Last upload was "+(seconds<60?seconds+" seconds":Math.floor(seconds/60)+" minutes")+" ago. Status stays recent for up to 60 minutes.";
+  ageTag.textContent="RECENT · "+(seconds<60?seconds+"s":Math.floor(seconds/60)+"m");ageTag.style.color="#55d69a";
+ }else{
+  badge.textContent="● SENSOR OFFLINE";badge.style.color="#ff7777";badge.style.background="#42252e";
+  status.textContent="ESP32 is offline · no recent upload";status.className="statuslabel bad";
+  message.textContent="Showing the last recorded values. Check the ESP32 power and Wi-Fi.";ageTag.textContent="STALE · "+Math.floor(seconds/60)+"m ago";ageTag.style.color="#ff7777";
+ }
+}
+async function loadReadings(){
+ if(!API_URL){
+  setCloud(false,"CLOUD NOT CONFIGURED");
+  document.getElementById("sensorMessage").textContent =
+   "Add your own cloud API endpoint in the configuration section to enable live readings.";
+  renderDevice();
+  return;
+ }
+ try{
+  const response=await fetch(API_URL,{method:"GET",cache:"no-store"});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const data=await response.json();
+  setCloud(true,"CLOUD CONNECTED");
+  const own=(data.readings||[]).filter(x=>x.data_source==="OWN_SENSOR").sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp));
+  if(own.length){
+   const newest=own[0];
+   if(!latestReading||Date.parse(newest.timestamp)>=Date.parse(latestReading.timestamp)){
+    latestReading=newest;
+    document.getElementById("temp").innerHTML=(Number(newest.temperature).toFixed(1))+' <span class="unit">°C</span>';
+    document.getElementById("hum").innerHTML=(Number(newest.humidity).toFixed(1))+' <span class="unit">%</span>';
+   }
+  }
+  renderDevice();
+ }catch(e){setCloud(false,"cloud API UNAVAILABLE");document.getElementById("sensorMessage").textContent="Dashboard could not contact AWS: "+e.message;renderDevice();}
+}
+loadReadings();setInterval(loadReadings,15000);
+</script>
+</body></html>
