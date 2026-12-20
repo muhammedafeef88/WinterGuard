@@ -55,16 +55,16 @@ AWS Amplify Hosting
 
 
 ## Hardware Components
-----------------------------------------------------------------
+
 | Component      | Purpose                                     |
-----------------------------------------------------------------
+|---|---|
 | ESP32 DevKit   | Main microcontroller and Wi-Fi connectivity |
 | DHT22          | Temperature and humidity measurement        |
 | 0.96-inch OLED | Local display of sensor information         |
 | LED            | System status indication                    |
 | Buzzer         | Alert indication                            |
 | Push button    | System control                              |
-----------------------------------------------------------------
+
 ## AWS Services Used
 
 ### Amazon API Gateway
